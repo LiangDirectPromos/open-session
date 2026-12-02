@@ -35,8 +35,35 @@
     var url = 'claude://claude.ai/epitaxy/' + id;
     var go = document.getElementById('go');
     go.href = url; go.hidden = false;
-    location.href = url;
     history.replaceState(null, '', location.pathname);
+
+    // Close this tab ~3 s after Claude opens. The page can't see the app start, but it loses focus
+    // when the app comes forward, so that's the signal. While the browser's "Open Claude?" prompt
+    // is up, nothing closes; the tab only closes after the hand-off happens.
+    var h = document.getElementById('h'), p = document.getElementById('p'), timer = null, left = 3;
+    function closeSoon() {
+      if (timer) return;
+      h.textContent = 'Opened in Claude';
+      timer = setInterval(function () {
+        p.textContent = 'This tab closes in ' + left + ' s.';
+        if (left-- <= 0) {
+          clearInterval(timer);
+          window.close();
+          // Some browsers refuse to close a tab they didn't open by script.
+          setTimeout(function () { p.textContent = 'You can close this tab.'; }, 300);
+        }
+      }, 1000);
+    }
+    window.addEventListener('blur', closeSoon);
+    // Focus came back (e.g. the "Open Claude?" prompt was dismissed): stop and wait again.
+    window.addEventListener('focus', function () {
+      if (!timer) return;
+      clearInterval(timer); timer = null; left = 3;
+      h.textContent = 'Opening Claude…';
+      p.textContent = 'If nothing happened, use the button below.';
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) closeSoon(); });
+    location.href = url;
   })();
 </script>
 </body>
