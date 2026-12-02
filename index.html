@@ -40,7 +40,7 @@
     // Hand off to Claude, then close this tab 3 s later, every time. (A focus-loss signal was tried
     // first and never fired: when the app is already open, Windows often just flashes it in the
     // taskbar, so the browser keeps focus.) With "Always allow" ticked there is no prompt to cut off.
-    var h = document.getElementById('h'), p = document.getElementById('p'), left = 3;
+    var h = document.getElementById('h'), p = document.getElementById('p'), left = 1;
     location.href = url;
     h.textContent = 'Opened in Claude';
     p.textContent = 'This tab closes in ' + left + ' s.';
